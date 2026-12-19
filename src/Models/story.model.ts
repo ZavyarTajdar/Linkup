@@ -16,6 +16,14 @@ const storySchema: Schema = new Schema<IStory>({
         enum: ["image", "video"],
         required: true,
     },
+    comments: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Comment",
+    }],
+    commentsCount: {
+        type: Number,
+        default: 0,
+    },
     viewers: {
         type: [mongoose.Types.ObjectId],
         ref: "User",
