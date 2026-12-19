@@ -9,6 +9,7 @@ export interface IComment {
     contentType : "reel" | "post" | "story";
     edited?: boolean;
     contentId : string;
+    
     createdAt: Date;
     updatedAt: Date;
 }

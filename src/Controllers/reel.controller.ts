@@ -11,10 +11,6 @@ import {
     getUserReelsService,
     getFollowingReelsService,
     getTrendingReelsService,
-    reelCommentService,
-    editReelCommentService,
-    deleteReelCommentService,
-    getReelCommentsService,
 } from "../Services/reel.service"
 
 export const createReel = asyncHandler(async (req, res) => {
@@ -109,85 +105,4 @@ export const getTrendingReels = asyncHandler(async (req, res) => {
 
     res.status(200).json(new ApiResponse(200, reels, "Trending reels fetched successfully"));
 });
-
-export const reelComment = asyncHandler(async(req, res) => {
-    const { contentId } = req.params
-    
-    const { contentType, message } = req.body
-    
-    const { author } = req.user?._id
-    if (!contentId) {
-        throw new ApiError(404, "Content Id is required")
-    }
-
-    if(!contentType) {
-        throw new ApiError(404, "Content Type Is Necessary")
-    }
-
-    if (!message) {
-        throw new ApiError(404, " Message is required! ")
-    }
-
-    const comment = await reelCommentService(contentId as string, contentType as "reel" | "post" | "story", message, author as string)
-
-    res.status(201).json(new ApiResponse(201, comment, "Comment created successfully"));
-})
-
-export const editReelComment = asyncHandler(async (req, res) => {
-    const { commentId } = req.params;
-    const { message } = req.body;
-
-    if (!message?.trim()) {
-        throw new ApiError(400, "Message cannot be empty");
-    }
-
-    const updatedComment = await editReelCommentService(
-        commentId as string,
-        message
-    );
-
-    return res.status(200).json(
-        new ApiResponse(
-            200,
-            updatedComment,
-            "Comment updated successfully"
-        )
-    );
-});
-
-export const deleteReelComment = asyncHandler(async(req,res) => {
-    const { commentId } = req.params
-    const userId = req.user?._id
-
-    if(!commentId){
-        throw new ApiError(404, "Comment Id Is Necessary")
-    }
-
-    await deleteReelCommentService(commentId as string, userId as string)
-
-    return res
-    .status(200)
-    .json(
-        new ApiResponse(200, "Comment Deleted Successfully!")
-    )
-})
-
-export const getReelComments = asyncHandler(async(req,res) => {
-    const { reelId } = req.params
-    const { page, limit } = req.query
-
-    if (!reelId) {
-        throw new ApiError(404, "Reel Id Is Required")
-    }
-    
-    const fetchedComments = await getReelCommentsService(reelId as string, Number(page), Number(limit))
-
-    return res.status(200).json(
-        new ApiResponse(200, fetchedComments, "Comments fetched successfully")
-    )
-})
-
-export const replyToReelComment = asyncHandler(async(req,res) => {
-    const { commentId } = req.params
-})
 
